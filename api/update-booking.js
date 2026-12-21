@@ -1,6 +1,6 @@
 // api/update-booking.js — تحديث حالة الحجز (قبول/رفض/إلغاء/حضور/تقييم)
 import { FieldValue } from 'firebase-admin/firestore';
-import { getAdminDb, cors } from './_admin.js';
+import { getAdminDb, cors } from '../lib/_admin.js';
 
 export default async function handler(req, res) {
   cors(res);

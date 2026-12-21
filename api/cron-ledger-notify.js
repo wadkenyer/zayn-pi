@@ -1,5 +1,5 @@
 // api/cron-ledger-notify.js — تشغيل يومي: إشعار Admin بسطور Ledger المتأخرة
-import { getAdminDb } from './_admin.js';
+import { getAdminDb } from '../lib/_admin.js';
 
 const CRON_SECRET = process.env.CRON_SECRET;
 
