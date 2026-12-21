@@ -1,4 +1,4 @@
-﻿import crypto from "crypto";
+import crypto from "crypto";
 
 const SUBSCRIPTION_CONFIG = Object.freeze({
   serviceId: 645,
@@ -11,11 +11,19 @@ const SUBSCRIPTION_CONFIG = Object.freeze({
   merchantWalletSuffix: "YBIQZ",
 });
 
+function getAllowedOrigins() {
+  const raw = process.env.ALLOWED_ORIGINS || process.env.ALLOWED_ORIGIN || "https://zayn-pi.vercel.app";
+  return raw
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+}
+
 function setCorsHeaders(req, res) {
-  const allowedOrigin = process.env.ALLOWED_ORIGIN || "https://zayn-pi.vercel.app";
+  const allowedOrigins = getAllowedOrigins();
   const requestOrigin = req.headers.origin;
 
-  if (requestOrigin && requestOrigin === allowedOrigin) {
+  if (requestOrigin && allowedOrigins.includes(requestOrigin)) {
     res.setHeader("Access-Control-Allow-Origin", requestOrigin);
     res.setHeader("Vary", "Origin");
   }
