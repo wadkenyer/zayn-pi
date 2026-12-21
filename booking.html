@@ -148,7 +148,28 @@ window.startPayment = async () => {
             },
 
             onReadyForServerCompletion: async (paymentId, txid) => {
-                // حفظ الحجز في Firestore
+                if (!paymentId || !txid) {
+                    throw new Error("Missing paymentId or txid");
+                }
+
+                const completeRes = await fetch('/api/complete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ paymentId, txid })
+                });
+
+                let completeData = null;
+                try {
+                    completeData = await completeRes.json();
+                } catch (_) {
+                    completeData = null;
+                }
+
+                if (!completeRes.ok || (completeData && completeData.success === false)) {
+                    const reason = (completeData && completeData.error) || ("HTTP " + completeRes.status);
+                    throw new Error("Complete failed: " + reason);
+                }
+
                 await addDoc(collection(db, "bookings"), {
                     userId: user.username,
                     user: user.username,
@@ -171,17 +192,9 @@ window.startPayment = async () => {
                     createdAt: serverTimestamp()
                 });
 
-                // إكمال الدفع عند Pi
-                await fetch('/api/complete', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ paymentId, txid })
-                });
-
-                alert(`✅ تم تأكيد الحجز بنجاح!\nرقم المعاملة: ${txid.slice(0, 12)}...`);
+                alert("تم تأكيد الحجز بنجاح. رقم المعاملة: " + txid.slice(0, 12) + "...");
                 window.location.href = "bookings.html";
             },
-
             onCancel: () => {
                 alert("تم إلغاء عملية الدفع");
             },
