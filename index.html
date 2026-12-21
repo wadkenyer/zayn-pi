@@ -2739,28 +2739,45 @@ window.initPi = async () => {
     console.log('✅ Pi SDK initialized');
     const auth = await Pi.authenticate(['username', 'payments'], {
       onIncompletePaymentFound: async (payment) => {
-        console.log('🔄 دفع معلق وُجد:', payment.identifier, '| txid:', payment.transaction?.txid);
-        try {
-          const txid = payment.transaction?.txid;
-          if (txid) {
-            // المعاملة على الـ blockchain اكتملت لكن السيرفر لم يُكملها بعد
-            await fetch('/api/complete', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ paymentId: payment.identifier, txid })
-            });
-            console.log('✅ تم إكمال الدفع المعلق');
-          } else {
-            // الدفع لم يصل للـ blockchain بعد — نوافق عليه فقط
-            await fetch('/api/approve', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ paymentId: payment.identifier })
-            });
-            console.log('✅ تمت الموافقة على الدفع المعلق');
+        const paymentId = payment && payment.identifier;
+        if (!paymentId) return;
+
+        window.__zaynInflightIncompletePayments = window.__zaynInflightIncompletePayments || new Set();
+        const inflight = window.__zaynInflightIncompletePayments;
+        if (inflight.has(paymentId)) return;
+        inflight.add(paymentId);
+
+        const postChecked = async (url, payload) => {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          let data = null;
+          try { data = await res.json(); } catch (_) { data = null; }
+          if (!res.ok || (data && data.success === false)) {
+            const reason = (data && (data.error || (data.details && data.details.error))) || ('HTTP ' + res.status);
+            throw new Error(url + ' failed: ' + reason);
           }
-        } catch(e) {
-          console.log('تعذر معالجة الدفع المعلق:', e.message);
+          return data;
+        };
+
+        try {
+          const txid = payment && payment.transaction && payment.transaction.txid;
+          if (txid) {
+            await postChecked('/api/complete', { paymentId, txid });
+            console.log('Incomplete payment completed:', paymentId);
+          } else if (!(payment && payment.status && payment.status.developer_approved)) {
+            await postChecked('/api/approve', { paymentId });
+            console.log('Incomplete payment approved:', paymentId);
+          } else {
+            console.warn('Incomplete payment already approved; awaiting txid:', paymentId);
+          }
+        } catch (e) {
+          console.error('Failed to recover incomplete payment:', paymentId, e && e.message ? e.message : e);
+          throw e;
+        } finally {
+          inflight.delete(paymentId);
         }
       }
     });
