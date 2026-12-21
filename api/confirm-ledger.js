@@ -1,6 +1,6 @@
 // api/confirm-ledger.js — تأكيد تحويل Pi (Admin فقط)
 import { FieldValue } from 'firebase-admin/firestore';
-import { getAdminDb, cors, verifyAdmin } from './_admin.js';
+import { getAdminDb, cors, verifyAdmin } from '../lib/_admin.js';
 
 export default async function handler(req, res) {
   cors(res);

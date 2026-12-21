@@ -1,5 +1,5 @@
 // api/check-slot.js — التحقق من توفر وقت حجز (فردي أو جميع أوقات يوم)
-import { getAdminDb, cors } from './_admin.js';
+import { getAdminDb, cors } from '../lib/_admin.js';
 
 export default async function handler(req, res) {
   cors(res);
