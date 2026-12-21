@@ -1,6 +1,6 @@
 // api/save-salon.js — إنشاء الصالون وتعديل إعداداته والخدمات والتقييمات
 import { FieldValue } from 'firebase-admin/firestore';
-import { getAdminDb, cors } from './_admin.js';
+import { getAdminDb, cors } from '../lib/_admin.js';
 
 export default async function handler(req, res) {
   cors(res);

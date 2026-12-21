@@ -1,5 +1,5 @@
 // api/get-ledger.js — جلب سجلات الـ Ledger (مستحقات + استردادات)
-import { getAdminDb, cors, verifyAdmin } from './_admin.js';
+import { getAdminDb, cors, verifyAdmin } from '../lib/_admin.js';
 
 export default async function handler(req, res) {
   cors(res);
