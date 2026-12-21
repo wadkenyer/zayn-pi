@@ -2260,8 +2260,26 @@ window.cancelBooking = async (bookingId, dateTime, amount) => {
 };
 
 // ===== PI AUTH =====
+const awaitPiSDK = (timeout = 5000) => {
+  return new Promise((resolve) => {
+    const start = Date.now();
+    const check = () => {
+      if (window.Pi && window.PiNative) {
+        resolve(true);
+      } else if (Date.now() - start > timeout) {
+        console.warn('Pi SDK polling timeout');
+        resolve(false);
+      } else {
+        setTimeout(check, 100);
+      }
+    };
+    check();
+  });
+};
+
 window.initPi = async () => {
   try {
+    await awaitPiSDK();
     await Pi.init({ version: "2.0", sandbox: true });
     console.log('✅ Pi SDK initialized');
     const auth = await Pi.authenticate(['username', 'payments'], {

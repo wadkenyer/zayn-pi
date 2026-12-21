@@ -145,8 +145,26 @@ function renderProfile() {
 }
 
 // تسجيل الدخول عبر Pi
+const awaitPiSDK = (timeout = 5000) => {
+  return new Promise((resolve) => {
+    const start = Date.now();
+    const check = () => {
+      if (window.Pi && window.PiNative) {
+        resolve(true);
+      } else if (Date.now() - start > timeout) {
+        console.warn('Pi SDK polling timeout');
+        resolve(false);
+      } else {
+        setTimeout(check, 100);
+      }
+    };
+    check();
+  });
+};
+
 window.loginWithPi = async () => {
     try {
+        await awaitPiSDK();
         await Pi.init({ version: "2.0", sandbox: true });
         
         const auth = await Pi.authenticate(['username', 'payments']);
