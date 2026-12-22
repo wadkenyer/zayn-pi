@@ -1882,7 +1882,7 @@ async function loadTimeSlotsForDate(isWomen, openTime, closeTime, salonId, date)
   }
 
   try {
-    const res = await const res = await fetch(`/api/get-bookings?checkSlot=1&salonId=${encodeURIComponent(salonId)}&date=${encodeURIComponent(date)}&time=*`);
+    const res = await fetch(`/api/get-bookings?checkSlot=1&salonId=${encodeURIComponent(salonId)}&date=${encodeURIComponent(date)}&time=*`);
 
     const data = await res.json();
     const booked = new Set(data.bookedTimes || []);
@@ -1915,7 +1915,8 @@ window.confirmBooking = async () => {
   // ===== فحص توفر الوقت قبل الدفع =====
   try {
     showToast('⏳ جاري التحقق من توفر الوقت...');
-    const slotCheck = await const slotCheck = await fetch(`/api/get-bookings?checkSlot=1&salonId=${encodeURIComponent(selectedSalon.id)}&date=${encodeURIComponent(date)}&time=${encodeURIComponent(selectedTime)}`    const slotData = await slotCheck.json();
+    const slotCheck = await fetch(`/api/get-bookings?checkSlot=1&salonId=${encodeURIComponent(selectedSalon.id)}&date=${encodeURIComponent(date)}&time=${encodeURIComponent(selectedTime)}`);
+    const slotData = await slotCheck.json();
     if (!slotData.available) {
       if (confirmBtn) confirmBtn.disabled = false;
       return showToast('❌ هذا الوقت محجوز — اختر وقتاً آخر');
