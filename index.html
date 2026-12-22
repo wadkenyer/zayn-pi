@@ -1882,7 +1882,7 @@ async function loadTimeSlotsForDate(isWomen, openTime, closeTime, salonId, date)
   }
 
   try {
-    const res = await fetch('/api/check-slot', {
+    const res = await fetch(`/api/get-bookings?checkSlot=1&salonId=${encodeURIComponent(salonId)}&date=${encodeURIComponent(date)}&time=*`);
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ salonId, date, time: '*' })
@@ -1918,7 +1918,7 @@ window.confirmBooking = async () => {
   // ===== فحص توفر الوقت قبل الدفع =====
   try {
     showToast('⏳ جاري التحقق من توفر الوقت...');
-    const slotCheck = await fetch('/api/check-slot', {
+    const slotCheck = await fetch(`/api/get-bookings?checkSlot=1&salonId=${encodeURIComponent(selectedSalon.id)}&date=${encodeURIComponent(date)}&time=${encodeURIComponent(selectedTime)}`);
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
