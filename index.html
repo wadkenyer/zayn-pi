@@ -1035,6 +1035,33 @@
 </style>
 </head>
 <body>
+<script>
+window.addEventListener('error', (e) => {
+  const msg = `ERR: ${e.message || 'unknown'} (${e.lineno || 0}:${e.colno || 0})`;
+  console.error(msg, e.filename, e.error);
+  const b = document.getElementById('err-banner') || (() => {
+    const d = document.createElement('div');
+    d.id = 'err-banner';
+    d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#991b1b;color:#fff;padding:8px 12px;font-size:12px;font-family:monospace;direction:ltr;text-align:left;';
+    document.body.prepend(d);
+    return d;
+  })();
+  b.textContent = msg;
+});
+window.addEventListener('unhandledrejection', (e) => {
+  const r = e.reason?.message || String(e.reason || 'rejection');
+  const msg = `REJ: ${r}`;
+  console.error(msg, e.reason);
+  const b = document.getElementById('err-banner') || (() => {
+    const d = document.createElement('div');
+    d.id = 'err-banner';
+    d.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;background:#7c2d12;color:#fff;padding:8px 12px;font-size:12px;font-family:monospace;direction:ltr;text-align:left;';
+    document.body.prepend(d);
+    return d;
+  })();
+  b.textContent = msg;
+});
+</script>
 
 <!-- ===== HOME PAGE ===== -->
 <div id="home-page" class="page active">
