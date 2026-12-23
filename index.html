@@ -1910,10 +1910,6 @@ async function loadTimeSlotsForDate(isWomen, openTime, closeTime, salonId, date)
 
   try {
     const res = await fetch(`/api/get-bookings?checkSlot=1&salonId=${encodeURIComponent(salonId)}&date=${encodeURIComponent(date)}&time=*`);
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ salonId, date, time: '*' })
-    });
     const data = await res.json();
     const booked = new Set(data.bookedTimes || []);
     document.querySelectorAll('.time-btn').forEach(btn => {
@@ -1946,14 +1942,6 @@ window.confirmBooking = async () => {
   try {
     showToast('⏳ جاري التحقق من توفر الوقت...');
     const slotCheck = await fetch(`/api/get-bookings?checkSlot=1&salonId=${encodeURIComponent(selectedSalon.id)}&date=${encodeURIComponent(date)}&time=${encodeURIComponent(selectedTime)}`);
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        salonId: selectedSalon.id,
-        date: date,
-        time: selectedTime
-      })
-    });
     const slotData = await slotCheck.json();
     if (!slotData.available) {
       if (confirmBtn) confirmBtn.disabled = false;
