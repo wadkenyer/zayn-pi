@@ -1,11 +1,13 @@
 // api/confirm-ledger.js — تأكيد تحويل Pi (Admin فقط)
 import { FieldValue } from 'firebase-admin/firestore';
 import { getAdminDb, cors, verifyAdmin } from '../lib/_admin.js';
+import { ADMIN_ACTIONS, handleAdminAction } from '../lib/adminAction.js';
 
 export default async function handler(req, res) {
   cors(res);
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
+  if (req.body && ADMIN_ACTIONS.has(req.body.action)) return handleAdminAction(req, res);
 
   // التحقق من هوية Admin عبر Pi Network مباشرة (لا نثق بأي قيمة من الـ body)
   const adminUsername = await verifyAdmin(req);
