@@ -7,7 +7,7 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
 
-  const { ownerUsername, action, data } = req.body;
+  const { ownerUsername, action, data } = req.body || {};
 
   if (!ownerUsername || !action) {
     return res.status(400).json({ error: 'ownerUsername و action مطلوبان' });
@@ -22,8 +22,11 @@ export default async function handler(req, res) {
       case 'register': {
         const { name, city, gender, phone, img, desc, openTime, closeTime, txid } = data || {};
         if (!name || !city) return res.status(400).json({ error: 'name و city مطلوبان' });
-        await salonRef.set({
-          name, city,
+
+        const nowField = FieldValue.serverTimestamp();
+        const baseFields = {
+          name,
+          city,
           gender: gender || 'men',
           phone: phone || '',
           img: img || '',
@@ -31,13 +34,27 @@ export default async function handler(req, res) {
           openTime: openTime || '9:00',
           closeTime: closeTime || '21:00',
           owner: ownerUsername,
-          available: true,
-          services: [],
-          rating: 5.0,
-          reviews: 0,
-          revenue: 0,
           registrationTxid: txid || '',
-          createdAt: FieldValue.serverTimestamp()
+          updatedAt: nowField,
+        };
+
+        await db.runTransaction(async (tx) => {
+          const snap = await tx.get(salonRef);
+          if (!snap.exists) {
+            tx.set(salonRef, {
+              ...baseFields,
+              status: 'pending',
+              submittedAt: nowField,
+              available: true,
+              services: [],
+              rating: 5.0,
+              reviews: 0,
+              revenue: 0,
+              createdAt: nowField,
+            });
+          } else {
+            tx.set(salonRef, baseFields, { merge: true });
+          }
         });
         break;
       }
