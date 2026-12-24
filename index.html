@@ -2762,34 +2762,33 @@ window.initPi = async () => {
         if (inflight.has(paymentId)) return;
         inflight.add(paymentId);
 
-        const postChecked = async (url, payload) => {
-          const res = await fetch(url, {
+        try {
+          const headers = { 'Content-Type': 'application/json' };
+          if (typeof piAccessToken !== 'undefined' && piAccessToken) {
+            headers['Authorization'] = 'Bearer ' + piAccessToken;
+            headers['x-pi-token'] = piAccessToken;
+          }
+
+          const res = await fetch('/api/complete', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
+            headers,
+            body: JSON.stringify({ action: 'reconcile', paymentId })
           });
+
           let data = null;
           try { data = await res.json(); } catch (_) { data = null; }
+
           if (!res.ok || (data && data.success === false)) {
             const reason = (data && (data.error || (data.details && data.details.error))) || ('HTTP ' + res.status);
-            throw new Error(url + ' failed: ' + reason);
+            throw new Error('/api/complete reconcile failed: ' + reason);
           }
-          return data;
-        };
 
-        try {
-          const txid = payment && payment.transaction && payment.transaction.txid;
-          if (txid) {
-            await postChecked('/api/complete', { paymentId, txid });
-            console.log('Incomplete payment completed:', paymentId);
-          } else if (!(payment && payment.status && payment.status.developer_approved)) {
-            await postChecked('/api/approve', { paymentId });
-            console.log('Incomplete payment approved:', paymentId);
-          } else {
-            console.warn('Incomplete payment already approved; awaiting txid:', paymentId);
-          }
+          console.log('Reconciled incomplete payment:', paymentId, data && data.result);
         } catch (e) {
           console.error('Failed to recover incomplete payment:', paymentId, e && e.message ? e.message : e);
+          if (typeof showToast === 'function') {
+            showToast('تعذّرت تسوية دفعة سابقة، أعد فتح التطبيق');
+          }
           throw e;
         } finally {
           inflight.delete(paymentId);
