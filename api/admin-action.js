@@ -1,5 +1,5 @@
 import { FieldValue } from 'firebase-admin/firestore';
-import { getDb } from './_admin.js';
+import { getAdminDb } from './_admin.js';
 
 const ALLOWED_ACTIONS = new Set(['approve_salon', 'reject_salon', 'confirm_refund']);
 
@@ -66,7 +66,7 @@ export default async function handler(req, res) {
     return res.status(400).json({ success: false, error: 'Invalid or missing action' });
   }
 
-  const db = getDb();
+  const db = getAdminDb();
   const nowField = FieldValue.serverTimestamp();
 
   try {
