@@ -2796,6 +2796,8 @@ window.initPi = async () => {
       }
     });
     currentUser = auth.user;
+      // DEBUG_UID_TEMP: عرض uid في err-banner بعد Pi.authenticate (احذفه قبل الدمج)
+      (() => { const el = document.getElementById('err-banner'); if (el) el.textContent = 'UID: ' + (auth?.user?.uid || 'none'); })();
     piAccessToken = auth.accessToken;
 
     // ===== تسجيل دخول Firebase بتوكن مشتق من Pi =====
