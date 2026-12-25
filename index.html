@@ -2797,7 +2797,7 @@ window.initPi = async () => {
     });
     currentUser = auth.user;
       // DEBUG_UID_TEMP: عرض uid في err-banner بعد Pi.authenticate (احذفه قبل الدمج)
-      (() => { const el = document.getElementById('err-banner'); if (el) el.textContent = 'UID: ' + (auth?.user?.uid || 'none'); })();
+      (() => { let el = document.getElementById('err-banner'); if (!el) { el = document.createElement('div'); el.id = 'err-banner'; el.style.cssText = 'position:fixed;bottom:10px;left:10px;right:10px;z-index:99999;background:#111;color:#0f0;padding:10px;border-radius:8px;font-size:12px;word-break:break-all;'; document.body.appendChild(el); } el.textContent = 'UID: ' + (auth?.user?.uid || 'none'); })();
     piAccessToken = auth.accessToken;
 
     // ===== تسجيل دخول Firebase بتوكن مشتق من Pi =====
